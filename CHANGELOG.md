@@ -1,5 +1,17 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- Flat windows use 8 UI units of outer padding on every edge and default to
+  4 units between Header, Body and Footer, matching toolbar control spacing.
+- Modern windows default to 4 units on each side of the visible background
+  and 6 above and below the inset, accounting for portrait visibility.
+  Header and Footer gaps default to 6. Explicit padding and gaps still win.
+- A Title Bar can size its own Header when no height is given. Its default
+  height is 21 in Modern and 24 in Flat.
+
 ## [2.0.0] - 2026-10-29
 
 ### Added

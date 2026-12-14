@@ -57,12 +57,11 @@ local context = Skins:CreateContext("MyAddon", {
 local window = context:CreateWindow(UIParent, {
     name = "MyAddonWindow", title = "My Addon",
     minWidth = 420, minHeight = 360, maxWidth = 1000,
-    -- This structure is retained under either skin.
+    -- Let the skin position the title and inset around these sections.
     layout = {
-        padding = 8,
-        header = { height = 60, gap = 8 },
-        titleBar = { height = 24 },
-        footer = { height = 48, gap = 8 },
+        header = { height = 60 },
+        titleBar = {},
+        footer = { height = 48 },
     },
     onMoveStopped = function(frame)
         -- Save the ordinary frame's point/size through the addon's own DB.
@@ -122,17 +121,30 @@ disables resizing. Both default to true. Close placement is declared by layout.
 `layout` is the complete fallback specification for every skin. Optional
 `layouts = { modern = {...}, flat = {...} }` replaces it for named skins; these
 are complete specifications, not deep merges. All nested measurements are
-copied during construction. Omitted Header/Footer/Title Bar sections are absent;
-an empty specification creates a Body-only shell with skin-default padding.
+copied during construction. An empty specification creates a Body-only shell.
+For a window with just a title above the Body, use `layout = { titleBar = {} }`.
+The Header then fits the Title Bar without a separate height declaration.
+
+To inherit the skin's spacing, omit window padding, Title Bar margins and
+section gaps. Body padding controls the space *inside* the inset independently.
+
+- **Flat:** 8 UI units around all four edges of the window, including above
+  a requested Title Bar. Both section gaps are 4 units, matching the default
+  spacing between toolbar controls.
+- **Modern:** 4 UI units on each side and 6 above and below the working area,
+  measured from the native background. The left offset accounts for portrait
+  visibility. Both section gaps are 6 units.
 
 - `padding`: window padding, as one nonnegative UI-unit number or independent
-  `left`, `right`, `top`, `bottom` values. Omitted edges use skin defaults.
+  `left`, `right`, `top`, `bottom` values. Explicit values measure from the
+  outer frame, not its background. Omitted edges use skin defaults.
 - `header` / `footer`: tables with `height`, `gap`, and optional `margin` edges,
   or false. Height zero removes the section and its margins/gap. Header gap is
-  below Header; Footer gap is above Footer. Neither section wraps automatically.
+  below Header; Footer gap is above Footer. Use `gap = 0` to remove one.
+  Neither section wraps automatically.
 - `titleBar`: false or `{ height = ..., margin = ... }`. Height defaults to the
-  skin's title measurement. Its height and explicit vertical margins must fit
-  inside Header's declared height; it does not consume a second allocation
+  skin's title measurement (Modern 21, Flat 24). Its height and explicit vertical
+  margins must fit any declared Header height; it does not consume a second allocation
   outside Header. Modern defaults its left/right/top margins to extend through
   content padding and Header margins to the native window edge, keeping the
   title and Close aligned with the border. Flat stays inside the padded Header.

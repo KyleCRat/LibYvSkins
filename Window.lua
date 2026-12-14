@@ -53,15 +53,17 @@ local function Edges(value, defaults, nonnegative)
     return result
 end
 
-local function Section(value, defaultHeight)
+local function Section(value, defaultHeight, defaultGap)
     assert(
         value == nil or value == false or type(value) == "table",
         "sections require a table or false"
     )
+    if value == false then defaultHeight = 0 end
+
     value = value or {}
     return {
         height = Number(value.height, defaultHeight or 0, true),
-        gap = Number(value.gap, 0, true),
+        gap = Number(value.gap, defaultGap or 0, true),
         margin = Edges(value.margin),
     }
 end
@@ -69,17 +71,27 @@ end
 local function ResolveLayout(spec, skin)
     assert(type(spec) == "table", "window layout must be a table")
     local metrics = lib._skins[skin].WindowMetrics
-    local header, footer = Section(spec.header), Section(spec.footer)
     local titleBar =
         Section(spec.titleBar, spec.titleBar and metrics.titleBarHeight or 0)
+    local titleExtent = titleBar.height
+        + titleBar.margin.top
+        + titleBar.margin.bottom
+    local header =
+        Section(spec.header, math.max(0, titleExtent), metrics.sectionGap)
+    local footer = Section(spec.footer, 0, metrics.sectionGap)
     assert(
-        header.height
-            >= titleBar.height
-                + titleBar.margin.top
-                + titleBar.margin.bottom,
+        header.height >= titleExtent,
         "Header height must include its Title Bar"
     )
-    local padding = Edges(spec.padding, metrics.padding, true)
+
+    -- Only native chrome needs alternate offsets for the portrait and title.
+    local defaults = metrics.padding
+    local padding = Edges(spec.padding, {
+        left = spec.portrait and metrics.portraitPaddingLeft or defaults.left,
+        right = defaults.right,
+        top = titleBar.height > 0 and metrics.titleBarTop or defaults.top,
+        bottom = defaults.bottom,
+    }, true)
 
     if titleBar.height > 0 and metrics.titleBarAtWindowEdge then
         -- Native title artwork stays at the outer edge even when content has

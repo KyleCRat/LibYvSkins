@@ -3468,6 +3468,113 @@ Test(
 )
 
 Test(
+    "default window insets follow the visible background and title across skins",
+    function()
+        local state = H.New()
+        local context = state:Load():CreateContext("InsetDefaults")
+        local parent = state:Region(0, 0, 900, 700, 1)
+        local window = context:CreateWindow(parent, {
+            minWidth = 300,
+            minHeight = 200,
+        })
+        window:SetPoint("BOTTOMLEFT", parent, "BOTTOMLEFT", 13, 27)
+        window:Show()
+
+        local function CheckInset(surface, sides, top, base, overhead)
+            local x, y, w, h = surface:GetRect()
+            local left, bottom, width, height = window.Inset:GetRect()
+            H.Near(left - x, sides)
+            H.Near(x + w - left - width, sides)
+            H.Near(y + h - bottom - height, top)
+            H.Near(bottom - y, base)
+            H.Equal(context:GetWindowBodyWidthOverhead(window), overhead)
+            H.Near(window:GetWidth() - window.body:GetWidth(), overhead)
+        end
+
+        CheckInset(window.Bg, 4, 6, 6, 23)
+        H.Equal(context:GetWindowBodyWidthOverhead(), 23)
+        context:SetWindowLayout(window, { portrait = true })
+        CheckInset(window.Bg, 4, 6, 6, 18)
+        context:SetWindowLayout(window, {
+            titleBar = {},
+            body = { padding = 6 },
+        })
+        CheckInset(window.Bg, 4, 6, 6, 29)
+        H.Near(window:GetHeight() - window.body:GetHeight(), 47)
+
+        context:RequestSkin("flat")
+        state:Flush()
+        CheckInset(window, 8, 36, 8, 28)
+        H.Near(window:GetHeight() - window.body:GetHeight(), 56)
+        H.Equal(context:GetWindowBodyReserve(window), 9)
+        context:SetWindowLayout(window, {})
+        CheckInset(window, 8, 8, 8, 20)
+        H.Equal(context:GetWindowBodyWidthOverhead(), 20)
+    end
+)
+
+Test(
+    "window sections inherit inset gaps and accept per-edge zero overrides",
+    function()
+        local state = H.New()
+        local context = state:Load():CreateContext("SectionDefaults")
+        local parent = state:Region(0, 0, 900, 700, 1)
+        local layout = {
+            portrait = true,
+            header = { height = 56 },
+            titleBar = { height = 24 },
+            footer = { height = 28 },
+        }
+        local window = context:CreateWindow(parent, {
+            minWidth = 300,
+            minHeight = 200,
+            layout = layout,
+        })
+        window:SetPoint("BOTTOMLEFT", parent, "BOTTOMLEFT", 0, 0)
+        window:Show()
+        local left, bottom, width, height = window.Inset:GetRect()
+        H.Near(left, 6)
+        H.Near(width, 288)
+        H.Near(bottom, 42)
+        H.Near(bottom + height, 138)
+
+        context:RequestSkin("flat")
+        state:Flush()
+        context:SetWindowLayout(window, {
+            header = { height = 28 },
+            footer = { height = 24 },
+        }, "flat")
+        left, bottom, width, height = window.Inset:GetRect()
+        H.Near(left, 8)
+        H.Near(width, 284)
+        H.Near(bottom, 36)
+        H.Near(bottom + height, 160)
+        local _, headerBottom = window.header:GetRect()
+        local _, footerBottom, _, footerHeight = window.footer:GetRect()
+        H.Near(headerBottom - bottom - height, 4)
+        H.Near(bottom - footerBottom - footerHeight, 4)
+
+        layout.padding = { left = 0, bottom = 0 }
+        layout.header.gap = 0
+        layout.footer.gap = 0
+        context:SetWindowLayout(window, layout)
+        left, bottom, width, height = window.Inset:GetRect()
+        H.Near(left, 0)
+        H.Near(width, 292)
+        H.Near(bottom, 28)
+        H.Near(bottom + height, 136)
+
+        context:RequestSkin("modern")
+        state:Flush()
+        left, bottom, width, height = window.Inset:GetRect()
+        H.Near(left, 0)
+        H.Near(width, 294)
+        H.Near(bottom, 28)
+        H.Near(bottom + height, 144)
+    end
+)
+
+Test(
     "window sections are optional and explicit layouts preserve structure across skins",
     function()
         local state = H.New()

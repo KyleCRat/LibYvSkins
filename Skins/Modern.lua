@@ -26,20 +26,33 @@ function Modern.SettingsTab(handle)
     })
 end
 
+-- ButtonFrameTemplate shifts the background when the portrait is hidden.
+local BACKGROUND = {
+    left = 7,
+    portraitLeft = 2,
+    right = 2,
+    top = 21,
+    bottom = 2,
+}
+local INSET_GAP_X, INSET_GAP_Y = 4, 6
+
 Modern.WindowMetrics = {
     padding = {
-        left = 4,
-        right = 6,
-        top = 24,
-        bottom = 4,
+        left = BACKGROUND.left + INSET_GAP_X,
+        right = BACKGROUND.right + INSET_GAP_X,
+        top = BACKGROUND.top + INSET_GAP_Y,
+        bottom = BACKGROUND.bottom + INSET_GAP_Y,
     },
+    portraitPaddingLeft = BACKGROUND.portraitLeft + INSET_GAP_X,
+    sectionGap = INSET_GAP_Y,
     bodyPadding = {
         left = 3,
         right = 3,
         top = 3,
         bottom = 2,
     },
-    titleBarHeight = 24,
+    titleBarTop = 0,
+    titleBarHeight = BACKGROUND.top,
     titleBarAtWindowEdge = true,
 }
 
@@ -191,8 +204,9 @@ function Modern.Window(handle)
             "TOPLEFT",
             frame,
             "TOPLEFT",
-            handle.layout.portrait and 2 or 7,
-            -21
+            handle.layout.portrait and BACKGROUND.portraitLeft
+                or BACKGROUND.left,
+            -BACKGROUND.top
         )
         handle.windowPortrait = handle.layout.portrait
     end

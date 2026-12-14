@@ -16,6 +16,7 @@ lib._skins.flat = Flat
 local TEXT_OFFSET_Y = -1
 local SCROLL_TRACK_INSET = 15
 local CHECKMARK_OFFSET_PIXELS = 1
+local WINDOW_PADDING = 8
 
 function Flat.SettingsTab(handle)
     local r, g, b, a = handle.context:GetColor(handle.colorToken)
@@ -35,11 +36,12 @@ end
 
 Flat.WindowMetrics = {
     padding = {
-        left = 8,
-        right = 8,
-        top = 8,
-        bottom = 8,
+        left = WINDOW_PADDING,
+        right = WINDOW_PADDING,
+        top = WINDOW_PADDING,
+        bottom = WINDOW_PADDING,
     },
+    sectionGap = 4,
     bodyPadding = {
         left = 2,
         right = 2,
